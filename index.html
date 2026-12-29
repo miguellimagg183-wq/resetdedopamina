@@ -277,3 +277,51 @@ desenhar(false);
 </script>
 </body>
 </html>
+</div>
+</div>
+</div>
+
+<script>
+(function () {
+  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid'];
+
+  function anexarUTMs(urlStr) {
+    try {
+      var origem = new URLSearchParams(window.location.search);
+      var destino = new URL(urlStr, window.location.origin);
+      KEYS.forEach(function (k) {
+        var v = origem.get(k);
+        if (v) destino.searchParams.set(k, v);
+      });
+      return destino.toString();
+    } catch (e) {
+      return urlStr;
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('a[href*="pay.cakto.com.br"]');
+    if (link) {
+      link.href = anexarUTMs(link.href);
+      return;
+    }
+
+    var btn = e.target.closest('[data-cakto-url]');
+    if (btn) {
+      e.preventDefault();
+      var finalUrl = anexarUTMs(btn.getAttribute('data-cakto-url'));
+      window.open(finalUrl, '_blank', 'noopener,noreferrer');
+    }
+  }, true);
+
+  var openOriginal = window.open;
+  window.open = function (url, target, features) {
+    if (typeof url === 'string' && url.indexOf('pay.cakto.com.br') !== -1) {
+      url = anexarUTMs(url);
+    }
+    return openOriginal.call(window, url, target, features);
+  };
+})();
+</script>
+</body>
+</html>
